@@ -11,9 +11,27 @@ a{color:#a8deff;text-underline-offset:3px}a:focus-visible,button:focus-visible{o
 .skill output{display:block;color:#ffdc9c;font-weight:700;font-variant-numeric:tabular-nums}
 .spatial canvas{cursor:crosshair}.spatial .layout{grid-template-columns:minmax(0,1fr) 250px}
 @media(max-width:750px){.spatial .layout{grid-template-columns:1fr}}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid #526177;padding:7px}@media(max-width:750px){.layout{grid-template-columns:1fr}}
+#touchPad,.touchHelp{display:none}
+@media(any-pointer:coarse){
+ .wrap#trial{padding:8px}.hud{margin:8px 0;gap:6px}.hud span{padding:6px;min-width:0;font-size:.8rem}
+ #trial .layout{grid-template-columns:minmax(0,1fr)}#arena{padding:8px}
+ #game{touch-action:none;width:min(100%,76dvh);height:auto;margin:auto}
+ #touchPad{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px auto;max-width:720px}
+ #touchPad button{min-height:44px;min-width:44px;margin:2px;padding:6px}
+ #touchPad output{display:block}#touchPad button[data-cooling="true"]{background:#526177;color:#fff5e2}
+ #touchActions{text-align:right}#stick{position:relative;flex:0 0 82px;height:82px;border:2px solid #8395b5;border-radius:50%;background:#1c2940}
+ #touchPad{touch-action:none;user-select:none;-webkit-user-select:none}
+ #knob{position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px;border-radius:50%;background:#a8deff;pointer-events:none}
+ .touchHelp{display:block;margin:6px 0;color:#d4deed;font-size:.875rem}
+ #start,#startP2,#switch{display:none}#status{margin:6px 0 0}
+}
+@media(any-pointer:coarse) and (orientation:landscape) and (min-width:750px){
+ #trial .layout{grid-template-columns:minmax(0,1fr) 205px}
+ #game{width:min(100%,88dvh)}
+}
 </style></head><body><main class="wrap home" id="home">
   <h1>FOOD SURVIVORS</h1>
-  <p class="sub">Team 24 · Two three-minute playtests · Desktop keyboard and mouse</p>
+  <p class="sub">Team 24 · Two three-minute playtests · Keyboard, mouse, or touch</p>
   <div class="choices">
     <section class="panel choice">
       <small>Prototype 1</small><h2>Aim or Auto-fire</h2>
@@ -29,7 +47,19 @@ a{color:#a8deff;text-underline-offset:3px}a:focus-visible,button:focus-visible{o
 </main>
 <main class="wrap" id="trial" hidden><a class="back" href="./">← Choose a playtest</a><h1>FOOD SURVIVORS</h1><div class="sub" id="subtitle">Team 24 · Prototype #1 · Manual versus Auto-fire · 3-minute experiment</div>
 <div class="hud"><span id="modeCard">MODE<br><b id="mode" class="manual">MANUAL</b></span><span>TIME<br><b id="time">03:00</b></span><span>HEALTH<br><b id="hp">100</b></span><span>KILLS<br><b id="kills">0</b></span></div>
-<div class="layout"><div class="panel"><canvas id="game" width="960" height="600"></canvas><p id="status">Press START to begin.</p></div>
+<div class="layout"><div class="panel" id="arena"><canvas id="game" width="960" height="600"></canvas>
+<div id="touchPad">
+  <div id="stick" role="img" aria-label="Movement joystick"><div id="knob"></div></div>
+  <div id="touchActions">
+    <button id="touchStart">Start / Restart</button><button id="touchSwitch">Switch Mode</button>
+    <span id="touchSkills" hidden>
+      <button data-skill="knife" aria-label="Knife Sweep">Knife<output>Ready</output></button>
+      <button data-skill="fork" aria-label="Flying Fork">Fork<output>Ready</output></button>
+      <button data-skill="whisk" aria-label="Whisk Cyclone">Whisk<output>Ready</output></button>
+    </span>
+  </div>
+</div>
+<p class="touchHelp" id="touchHelp">Drag the joystick to move. Tap or hold the arena to aim and fire in Manual mode.</p><p id="status">Press START to begin.</p></div>
 <aside class="panel" id="p1Controls"><h3>Controls</h3><p>WASD / arrows: move<br>Mouse: aim<br>Hold left-click / Space: fire manually<br>M / Tab: switch modes</p><p><b class="manual">MANUAL</b>: precise, faster, stronger; requires aiming.</p><p><b class="auto">AUTO</b>: fires automatically toward nearest foe, but weaker and slower.</p><button id="start">START / RESTART</button><button id="switch">SWITCH MODE</button><hr><p>Switches: <b id="switches">0</b><br>Manual time: <b id="mt">0</b>s<br>Auto time: <b id="at">0</b>s<br>Damage taken: <b id="damage">0</b></p></aside>
 <aside class="panel" id="p2Controls" hidden>
   <h3>Controls</h3>
@@ -49,7 +79,7 @@ if (requestedMode !== 'p1' && requestedMode !== 'p2') return;
 const spatial = requestedMode === 'p2';
 const qaSurvival = new URLSearchParams(location.search).get('qa') === 'survival';
 const startingHealth = qaSurvival ? 10000 : 100;
-const buildVersion = '2026-11-19-aim-and-pressure';
+const buildVersion = '2026-11-22-touch-controls';
 const encounter = {
   startPeriod: 1.5, minimumPeriod: 0.85, ramp: 0.003,
   enemyLimit: spatial ? 28 : 36,
@@ -75,6 +105,9 @@ if (spatial) {
   $('p1Controls').hidden = true;
   $('modeCard').hidden = true;
   $('p2Controls').hidden = false;
+  $('touchSwitch').hidden = true;
+  $('touchSkills').hidden = false;
+  $('touchHelp').textContent = 'Drag the joystick to move. Touch or drag on the arena to aim, then tap a skill.';
   $('subtitle').textContent = 'Team 24 · Prototype #2 · Kitchen Skills · 3-minute experiment';
   $('columns').innerHTML = '<th>Skill</th><th>Casts</th><th>Kills</th><th>Empty casts</th>';
   $('interview').textContent = 'Ask the player: How did you position yourself for each skill? When did you use the cyclone?';
@@ -82,8 +115,13 @@ if (spatial) {
 if (qaSurvival) $('subtitle').textContent += ' · QA only · 10,000 starting HP';
 let phase='ready',mode='manual',clock=0,last=0,spawner=0,player,enemies=[],bullets=[],keys=new Set(),mouse={x:600,y:300,down:false},stats,raf,id=0;
 let facing, readyAt, effects, cyclone, pendingCasts, castsToReview;
-let pointerAim = false, previewSkill = 'fork';
-function reset(){cancelAnimationFrame(raf);phase='ready';mode='manual';clock=0;spawner=0;id=0;player={x:480,y:300,hp:startingHealth,cool:0,inv:0};enemies=[];bullets=[];keys.clear();mouse.down=false;stats={switches:0,kills:0,damage:0,modes:{manual:{time:0,shots:0,hits:0,kills:0,damage:0},auto:{time:0,shots:0,hits:0,kills:0,damage:0}},events:[]};
+let pointerAim = false, previewSkill = 'fork', aimSource = 'mouse';
+const touchLayout = matchMedia('(any-pointer:coarse)');
+const stick = $('stick'), knob = $('knob');
+const joystick = { id: null, x: 0, y: 0 };
+let aimTouch = null, tapShot = false;
+const skillButtons = [...$('touchSkills').querySelectorAll('button')];
+function reset(){cancelAnimationFrame(raf);phase='ready';mode='manual';clock=0;spawner=0;id=0;player={x:480,y:300,hp:startingHealth,cool:0,inv:0};enemies=[];bullets=[];clearInput();stats={switches:0,kills:0,damage:0,modes:{manual:{time:0,shots:0,hits:0,kills:0,damage:0},auto:{time:0,shots:0,hits:0,kills:0,damage:0}},events:[]};
 if (spatial) {
   facing = 0;
   pointerAim = false;
@@ -101,7 +139,7 @@ if (spatial) {
 $('summary').textContent = '';
 $('results').style.display='none';$('status').textContent='Press START to begin.';hud();render()}
 function start(){reset();phase='playing';last=performance.now();$('status').textContent=spatial ? 'Survive using the three kitchen skills.' : 'Survive and switch modes when useful.';raf=requestAnimationFrame(loop)}
-function switchMode(){if(spatial||phase!=='playing')return;const old=mode;mode=mode==='manual'?'auto':'manual';stats.switches++;stats.events.push({time:+clock.toFixed(2),kind:'switch',from:old,to:mode,hp:player.hp,enemies:enemies.length});hud()}
+function switchMode(){if(spatial||phase!=='playing')return;tapShot=false;const old=mode;mode=mode==='manual'?'auto':'manual';stats.switches++;stats.events.push({time:+clock.toFixed(2),kind:'switch',from:old,to:mode,hp:player.hp,enemies:enemies.length});hud()}
 function spawn(){let side=Math.floor(Math.random()*4),x=side===0?-30:side===1?W+30:Math.random()*W,y=side===2?-30:side===3?H+30:Math.random()*H;const kind=['pickle','egg','hotdog'][Math.floor(Math.random()*3)],spec=kind==='pickle'?[14,40,80,7]:kind==='egg'?[19,60,62,10]:[18,75,55,12];enemies.push({id:id++,x,y,kind,r:spec[0],hp:spec[1],maxHp:spec[1],speed:spec[2]*encounter.speedMultiplier,damage:Math.round(spec[3]*encounter.damageMultiplier)})}
 function nearest(){let target=null,best=Infinity;for(const e of enemies){const d=(e.x-player.x)**2+(e.y-player.y)**2;if(d<best){best=d;target=e}}return target}
 function shoot(x,y){let dx=x-player.x,dy=y-player.y,len=Math.hypot(dx,dy)||1;const speed=mode==='manual'?670:460;bullets.push({x:player.x,y:player.y,vx:dx/len*speed,vy:dy/len*speed,life:1.4,damage:mode==='manual'?34:20,source:mode});stats.modes[mode].shots++}
@@ -131,7 +169,7 @@ function castSkill(key) {
   const skill = skills[key];
   readyAt[key] = clock + skill.cooldown;
   const cast = {
-    aimSource: pointerAim ? 'mouse' : 'movement',
+    aimSource: pointerAim ? aimSource : 'movement',
     skill: key, time: clock, x: player.x, y: player.y, facingRadians: facing,
     enemies: enemies.filter(e => e.hp > 0).length, nearbyBefore: nearbyEnemies(),
     hp: player.hp, kills: 0, nearbyAfter3s: null, escapedWithin3s: null
@@ -176,7 +214,9 @@ function reviewCasts() {
     cast.escapedWithin3s = cast.nearbyBefore > 0 && cast.nearbyAfter3s === 0 && player.hp > 0;
   }
 }
-function tick(dt){dt=Math.min(dt,DURATION-clock);clock+=dt;if(!spatial)stats.modes[mode].time+=dt;const dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup')),len=Math.hypot(dx,dy)||1;player.x=Math.max(23,Math.min(W-23,player.x+235*dx/len*dt));player.y=Math.max(23,Math.min(H-23,player.y+235*dy/len*dt));player.cool-=dt;player.inv=Math.max(0,player.inv-dt);spawner+=dt;const period=Math.max(encounter.minimumPeriod,encounter.startPeriod-clock*encounter.ramp);
+function tick(dt){dt=Math.min(dt,DURATION-clock);clock+=dt;if(!spatial)stats.modes[mode].time+=dt;const keyboardX=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
+const keyboardY=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
+const dx=joystick.id===null?keyboardX:joystick.x,dy=joystick.id===null?keyboardY:joystick.y,len=Math.max(1,Math.hypot(dx,dy));player.x=Math.max(23,Math.min(W-23,player.x+235*dx/len*dt));player.y=Math.max(23,Math.min(H-23,player.y+235*dy/len*dt));player.cool-=dt;player.inv=Math.max(0,player.inv-dt);spawner+=dt;const period=Math.max(encounter.minimumPeriod,encounter.startPeriod-clock*encounter.ramp);
 while(spawner>=period){spawner-=period;if(enemies.length<encounter.enemyLimit)spawn()}
 if (spatial) {
   updateFacing(dx, dy);
@@ -186,7 +226,7 @@ if (spatial) {
   cycloneHits();
   effects = effects.filter(effect => clock < effect.until);
 }
-if(!spatial&&player.cool<=0){if(mode==='manual'&&(mouse.down||keys.has(' '))){shoot(mouse.x,mouse.y);player.cool=.21}else if(mode==='auto'){const e=nearest();if(e){shoot(e.x,e.y);player.cool=.44}}}
+if(!spatial&&player.cool<=0){if(mode==='manual'&&(mouse.down||aimTouch!==null||tapShot||keys.has(' '))){shoot(mouse.x,mouse.y);player.cool=.21;tapShot=false}else if(mode==='auto'){const e=nearest();if(e){shoot(e.x,e.y);player.cool=.44}}}
 for(const b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.x<0||b.x>W||b.y<0||b.y>H)b.life=0}
 for(const e of enemies){if(e.hp<=0)continue;const vx=player.x-e.x,vy=player.y-e.y,d=Math.hypot(vx,vy)||1;e.x+=vx/d*e.speed*dt;e.y+=vy/d*e.speed*dt;if(!cyclone&&d<e.r+18&&player.inv<=0){const damage = Math.min(player.hp, e.damage);
 player.hp -= damage;
@@ -205,7 +245,7 @@ stats.events.push(hit)}}
 for(const b of bullets){if(b.life<=0)continue;for(const e of enemies){if(e.hp<=0)continue;if((b.x-e.x)**2+(b.y-e.y)**2<(e.r+5)**2){b.life=0;e.hp-=b.damage;stats.modes[b.source].hits++;if(e.hp<=0){stats.kills++;stats.modes[b.source].kills++}break}}}
 if(spatial){cycloneHits();reviewCasts()}
 bullets=bullets.filter(b=>b.life>0);enemies=enemies.filter(e=>e.hp>0);if(player.hp<=0)finish('Chef overwhelmed');else if(clock>=DURATION)finish('Trial complete');hud()}
-function finish(reason){phase='done';stats.events.push({time:+clock.toFixed(2),kind:'end',reason});$('status').textContent=reason;if(spatial){finishSpatial();$('results').style.display='block';return}$('summary').textContent='Duration: '+clock.toFixed(1)+'s · Kills: '+stats.kills+' · Switches: '+stats.switches+' · Damage: '+stats.damage;const rows=[['Time (seconds)',z=>z.time.toFixed(1)],['Shots',z=>z.shots],['Hits',z=>z.hits],['Accuracy',z=>z.shots?(100*z.hits/z.shots).toFixed(1)+'%':'N/A'],['Kills',z=>z.kills],['Damage received',z=>z.damage]];$('table').innerHTML=rows.map(([name,f])=>'<tr><td>'+name+'</td><td>'+f(stats.modes.manual)+'</td><td>'+f(stats.modes.auto)+'</td></tr>').join('');$('results').style.display='block'}
+function finish(reason){phase='done';clearInput();stats.events.push({time:+clock.toFixed(2),kind:'end',reason});$('status').textContent=reason;if(spatial){finishSpatial();$('results').style.display='block';return}$('summary').textContent='Duration: '+clock.toFixed(1)+'s · Kills: '+stats.kills+' · Switches: '+stats.switches+' · Damage: '+stats.damage;const rows=[['Time (seconds)',z=>z.time.toFixed(1)],['Shots',z=>z.shots],['Hits',z=>z.hits],['Accuracy',z=>z.shots?(100*z.hits/z.shots).toFixed(1)+'%':'N/A'],['Kills',z=>z.kills],['Damage received',z=>z.damage]];$('table').innerHTML=rows.map(([name,f])=>'<tr><td>'+name+'</td><td>'+f(stats.modes.manual)+'</td><td>'+f(stats.modes.auto)+'</td></tr>').join('');$('results').style.display='block'}
 function finishSpatial() {
   for (const cast of stats.casts) {
     if (cast.kills === 0 && !(cyclone && cyclone.cast === cast)) stats.skills[cast.skill].emptyCasts++;
@@ -230,6 +270,14 @@ function hud(){$('hp').textContent=player.hp;$('kills').textContent=stats.kills;
     $(key + 'State').textContent = key === 'whisk' && cyclone
       ? `Active · ${(cyclone.until - clock).toFixed(1)}s`
       : remaining > 0 ? `${remaining.toFixed(1)}s` : 'Ready';
+  }
+  for (const button of skillButtons) {
+    const key = button.dataset.skill;
+    const label = $(key + 'State').textContent;
+    const output = button.querySelector('output');
+    if (output.textContent !== label) output.textContent = label;
+    const cooling = String(clock < readyAt[key]);
+    if (button.dataset.cooling !== cooling) button.dataset.cooling = cooling;
   }
   return;
 }
@@ -333,7 +381,7 @@ if (spatial) {
   circle(player.x + 27 * Math.cos(facing), player.y + 27 * Math.sin(facing), 5, '#513265');
 }
 if(!spatial&&phase==='playing'&&mode==='manual'){g.strokeStyle='#177daf';g.lineWidth=2;g.beginPath();g.arc(mouse.x,mouse.y,11,0,Math.PI*2);g.moveTo(mouse.x-18,mouse.y);g.lineTo(mouse.x-7,mouse.y);g.moveTo(mouse.x+7,mouse.y);g.lineTo(mouse.x+18,mouse.y);g.stroke()}
-if(phase!=='playing'){g.fillStyle='#1c2946b8';g.fillRect(0,0,W,H);g.fillStyle='#fff8df';g.textAlign='center';g.font='bold 42px system-ui';g.fillText(phase==='ready'?'FOOD SURVIVORS':'TRIAL COMPLETE',W/2,260);g.font='21px system-ui';g.fillText(spatial?'Kitchen Skills':'Manual Aim vs Auto-fire',W/2,312);g.font='17px system-ui';g.fillText(spatial?'WASD move · Mouse aim · 1 Sweep · 2 Fork · 3 Cyclone':'WASD move · M switch · mouse aim · hold click / Space fire',W/2,350)}}
+if(phase!=='playing'){g.fillStyle='#1c2946b8';g.fillRect(0,0,W,H);g.fillStyle='#fff8df';g.textAlign='center';g.font='bold 42px system-ui';g.fillText(phase==='ready'?'FOOD SURVIVORS':'TRIAL COMPLETE',W/2,260);g.font='21px system-ui';g.fillText(spatial?'Kitchen Skills':'Manual Aim vs Auto-fire',W/2,312);g.font='17px system-ui';g.fillText(touchLayout.matches?'Use the touch controls below':spatial?'WASD move · Mouse aim · 1 Sweep · 2 Fork · 3 Cyclone':'WASD move · M switch · mouse aim · hold click / Space fire',W/2,350)}}
 function loop(now){if(phase!=='playing'){render();return}let dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;tick(dt);render();if(phase==='playing')raf=requestAnimationFrame(loop)}
 function aim(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(phase!=='playing')return;
@@ -343,13 +391,92 @@ if(!e.repeat){
   if(spatial&&Object.hasOwn(skillKeys,k)){previewSkill=skillKeys[k];pendingCasts.push(previewSkill);}
   if(!spatial&&(k==='m'||k==='tab'))switchMode();
 }
-keys.add(k)});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();mouse.down=false;if(spatial)pendingCasts.length=0});c.addEventListener('pointermove',e=>{
-  Object.assign(mouse,aim(e));
-  if(spatial){pointerAim=true;updateFacing();if(phase!=='playing')render()}
-});
-for(const key of Object.keys(skills)){
-  $(key+'State').parentElement.addEventListener('pointerenter',()=>{previewSkill=key});
+keys.add(k)});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',clearInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
+touchLayout.addEventListener('change',render);
+
+function releaseStick() {
+  joystick.id = null;
+  joystick.x = joystick.y = 0;
+  knob.style.transform = '';
 }
-c.addEventListener('pointerdown',e=>{Object.assign(mouse,aim(e));mouse.down=true});window.addEventListener('pointerup',()=>mouse.down=false);$('start').onclick=start;$('startP2').onclick=start;$('switch').onclick=switchMode;$('download').onclick=()=>{const data={project:'Food Survivors',buildVersion,startingHealth,encounter:{...encounter},...(qaSurvival ? {qa: 'survival', startingHealth} : {}),prototype:spatial?2:1,experiment:spatial?'skill-placement':'fire-mode-switching',duration:clock,health:player.hp,stats,questions:spatial?spatialQuestions:['When and why did you switch?','Which mode felt most useful?','Was the current mode clear?']};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`food-survivors-${requestedMode}-playtest.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};reset();
+function clearInput() {
+  keys.clear();
+  mouse.down = false;
+  aimTouch = null;
+  tapShot = false;
+  releaseStick();
+  if (pendingCasts) pendingCasts.length = 0;
+}
+function moveStick(e) {
+  if (joystick.id !== e.pointerId) return;
+  const bounds = stick.getBoundingClientRect();
+  const x = e.clientX - bounds.left - bounds.width / 2;
+  const y = e.clientY - bounds.top - bounds.height / 2;
+  const distance = Math.hypot(x, y);
+  const radius = bounds.width / 2 - 12;
+  const strength = Math.min(1, Math.max(0, (distance - 5) / (radius - 5)));
+  joystick.x = x / (distance || 1) * strength;
+  joystick.y = y / (distance || 1) * strength;
+  knob.style.transform = `translate(${joystick.x * radius}px,${joystick.y * radius}px)`;
+}
+stick.addEventListener('pointerdown',e=>{
+  if (phase !== 'playing' || joystick.id !== null || e.button !== 0) return;
+  joystick.id = e.pointerId;
+  stick.setPointerCapture(e.pointerId);
+  moveStick(e);
+});
+stick.addEventListener('pointermove',moveStick);
+for (const event of ['pointerup','pointercancel','lostpointercapture']) {
+  stick.addEventListener(event,e=>{if(joystick.id===e.pointerId)releaseStick()});
+  c.addEventListener(event,e=>{
+    if (aimTouch !== e.pointerId) return;
+    aimTouch = null;
+    if (event === 'pointercancel') tapShot = false;
+  });
+}
+
+function setArenaAim(e) {
+  Object.assign(mouse,aim(e));
+  if (spatial) {
+    pointerAim = true;
+    aimSource = e.pointerType === 'touch' ? 'touch' : 'mouse';
+    updateFacing();
+  }
+}
+c.addEventListener('pointermove',e=>{
+  if (e.pointerType !== 'touch' || e.pointerId === aimTouch) setArenaAim(e);
+});
+c.addEventListener('pointerdown',e=>{
+  if (e.pointerType !== 'touch') {
+    if (e.button !== 0) return;
+    setArenaAim(e);
+    mouse.down = true;
+    return;
+  }
+  if (phase !== 'playing' || aimTouch !== null) return;
+  aimTouch = e.pointerId;
+  c.setPointerCapture(e.pointerId);
+  setArenaAim(e);
+  if (!spatial && mode === 'manual' && player.cool <= 0) tapShot = true;
+});
+for (const event of ['pointerup','pointercancel']) {
+  window.addEventListener(event,e=>{if(e.pointerType!=='touch')mouse.down=false});
+}
+for (const key of Object.keys(skills)) {
+  $(key + 'State').parentElement.addEventListener('pointerenter',()=>{previewSkill=key});
+}
+for (const button of skillButtons) {
+  const cast = () => {
+    if (phase !== 'playing') return;
+    previewSkill = button.dataset.skill;
+    pendingCasts.push(previewSkill);
+  };
+  button.addEventListener('pointerdown', e => { if (e.button === 0) cast(); });
+  button.addEventListener('click', e => { if (e.detail === 0) cast(); });
+}
+$('touchStart').onclick=start;
+$('touchSwitch').onclick=switchMode;
+$('start').onclick=start;$('startP2').onclick=start;$('switch').onclick=switchMode;$('download').onclick=()=>{const data={project:'Food Survivors',buildVersion,startingHealth,encounter:{...encounter},...(qaSurvival ? {qa: 'survival', startingHealth} : {}),prototype:spatial?2:1,experiment:spatial?'skill-placement':'fire-mode-switching',duration:clock,health:player.hp,stats,questions:spatial?spatialQuestions:['When and why did you switch?','Which mode felt most useful?','Was the current mode clear?']};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`food-survivors-${requestedMode}-playtest.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};reset();
 })();
 </script></body></html>
