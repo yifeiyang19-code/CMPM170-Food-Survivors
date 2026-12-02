@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en" data-default-mode="final"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Food Survivors</title><style>
+:root{--paper:#f5edda;--cream:#fff8e8;--ink:#232920;--muted:#57564a;--red:#9e3024;--line:#b9ac92;--mono:Consolas,'Courier New',monospace}
+*{box-sizing:border-box}
+html,body{overscroll-behavior:none}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 'Trebuchet MS',sans-serif;border-top:8px solid var(--red)}
+[hidden]{display:none!important}
+.wrap{max-width:1300px;margin:auto;padding:24px 24px 36px}
+#trial{padding-top:16px}
+#trial h1{font-size:clamp(2rem,5.3vw,3.9rem)}
+h1{margin:0;color:var(--red);font:italic 950 clamp(2rem,6.4vw,4.75rem)/.92 'Arial Black',Arial,sans-serif;letter-spacing:-.065em}
+h2,h3{margin:0;font-weight:900}
+.sub{margin:10px 0;color:var(--muted);font:700 .8rem/1.4 var(--mono)}
+a{color:var(--red);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.back{position:relative;display:block;width:max-content;margin-bottom:10px;padding:6px 0;font:700 .8rem/1.3 var(--mono)}
+.home{padding-top:clamp(28px,9vh,85px)}
+.home h1{font-size:clamp(2.45rem,9.5vw,7.5rem)}
+.home > p{margin:24px 0 34px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:2px solid var(--ink)}
+.choice{padding:19px 24px 22px}
+.choice + .choice{border-left:1px solid var(--line)}
+.choice h2{margin-top:3px;font-size:1.35rem}
+.choice p{margin:5px 0 10px}
+.choice small,kbd,.skill output{font:700 .78rem/1.3 var(--mono)}
+button,.home > p .play-link{display:inline-block;border:2px solid var(--ink);background:var(--red);color:var(--cream);padding:9px 13px;font:700 .85rem/1.2 var(--mono);cursor:pointer;text-decoration:none}
+button:hover,.home > p .play-link:hover{background:var(--ink)}
+.choice .play-link{font-weight:700}
+.hud{display:flex;margin:12px 0 10px;border:2px solid var(--ink);background:var(--ink);color:var(--cream)}
+.hud span{flex:1;min-width:0;padding:7px 15px;border-right:1px solid #55584a;font:700 .72rem/1.25 var(--mono);letter-spacing:.12em}
+.hud span:last-child{border:0}
+.hud b{font-size:clamp(1.2rem,3.2vw,1.8rem);letter-spacing:0}
+#time{color:#f7ce76}
+.manual{color:#196069}.auto{color:#8a431f}.hud .manual{color:#9fddd6}.hud .auto{color:#f7ce76}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:12px;align-items:start}
+#arena{min-width:0;border:2px solid var(--ink);background:var(--cream)}
+canvas{display:block;width:100%;aspect-ratio:16/10;cursor:crosshair;background:#e4cca5}
+#status{margin:0;border-top:2px solid var(--ink);padding:7px 10px;font:700 .8rem/1.4 var(--mono)}
+aside.panel{border-top:5px solid var(--red);border-bottom:1px solid var(--line);padding:12px;background:var(--cream);font-size:.9rem}
+aside h3{font:700 .9rem/1.3 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+aside p{margin:6px 0 10px}
+aside button + button{margin-top:6px}
+#startP2{margin:10px 0;width:100%}
+.skill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:8px 6px;border-top:1px solid var(--line);border-left:3px solid transparent}
+.skill b{grid-column:1;line-height:1.2}
+.skill kbd{grid-column:1;color:var(--red)}
+.skill p{grid-column:1 / -1;margin:0;color:var(--muted);font-size:.82rem}
+.skill output{grid-column:2;grid-row:1;color:var(--ink);white-space:nowrap;text-align:right}
+.skill[data-preview]{border-left-color:var(--red);background:#f3e5c8}
+#previewHelp{margin:8px 0 0;color:var(--muted);font-size:.82rem}
+#results{display:none;margin-top:15px;border-top:2px solid var(--ink);padding:12px 0 0}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+td,th{text-align:left;border-bottom:1px solid var(--line);padding:6px}
+@media(max-width:760px){.wrap{padding:16px 12px 24px}.layout{grid-template-columns:minmax(0,1fr)}.hud span{padding-inline:8px}}
+@media(max-width:480px){.choices{grid-template-columns:1fr}.choice{padding:12px}.choice + .choice{border-left:0;border-top:1px solid var(--line)}}
+#touchPad,.touchHelp{display:none}
+@media(any-pointer:coarse){
+ #game{touch-action:none}
+ #touchPad{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px auto;max-width:720px;padding-inline:8px}
+ #touchPad button{min-height:44px;min-width:44px;margin:2px;padding:6px}
+ #touchPad output{display:block}#touchPad button[data-cooling="true"]{background:var(--ink);color:var(--cream)}
+ #touchActions{text-align:right}#stick{position:relative;flex:0 0 82px;height:82px;border:2px solid var(--ink);border-radius:50%;background:var(--paper)}
+ #touchPad{touch-action:none;user-select:none;-webkit-user-select:none}
+ #knob{position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px;border-radius:50%;background:var(--red);pointer-events:none}
+ .touchHelp{display:block;margin:6px 8px;color:var(--muted);font-size:.875rem}
+}
+@media(pointer:coarse){
+ .wrap#trial{padding:8px}.hud{margin:8px 0}.hud span{padding:6px}
+ #trial .layout{grid-template-columns:minmax(0,1fr)}
+ #game{width:min(100%,76dvh);height:auto;margin:auto}
+ #start,#startP2,#switch{display:none}#status{margin:6px 0 0}
+}
+@media(pointer:coarse) and (orientation:landscape) and (min-width:750px){
+ #trial .layout{grid-template-columns:minmax(0,1fr) 205px}
+ #game{width:min(100%,88dvh)}
+}
+</style></head><body><main class="wrap home" id="home">
+  <h1>FOOD SURVIVORS</h1>
+  <p><a class="play-link" href="?mode=final">Play Final Showcase · Kitchen Skills</a></p>
+  <div class="choices">
+    <section class="panel choice">
+      <small>Prototype 1</small><h2>Aim or Auto-fire</h2>
+      <p>Switch between stronger manual shots and automatic fire at the nearest enemy.</p>
+      <a class="play-link" href="?mode=p1">Play Prototype 1</a>
+    </section>
+    <section class="panel choice">
+      <small>Prototype 2</small><h2>Kitchen Skills</h2>
+      <p>Sweep a crowd, pierce an enemy line, or turn into a moving cyclone.</p>
+      <a class="play-link" href="?mode=p2">Play Prototype 2</a>
+    </section>
+  </div>
+</main>
+<main class="wrap" id="trial" hidden><a class="back" href="?mode=home">← Choose a playtest</a><h1>FOOD SURVIVORS</h1><div class="sub" id="subtitle" hidden>QA only · 10,000 starting HP</div>
+<div class="hud"><span id="modeCard">MODE<br><b id="mode" class="manual">MANUAL</b></span><span>TIME<br><b id="time">02:00</b></span><span>HEALTH<br><b id="hp">50</b></span><span>KILLS<br><b id="kills">0</b></span></div>
+<div class="layout"><div class="panel" id="arena"><canvas id="game" width="960" height="600" tabindex="0" aria-label="Game arena"></canvas>
+<div id="touchPad">
+  <div id="stick" role="img" aria-label="Movement joystick"><div id="knob"></div></div>
+  <div id="touchActions">
+    <button id="touchStart">Start / Restart</button><button id="touchSwitch">Switch Mode</button>
+    <span id="touchSkills" hidden>
+      <button data-skill="fork" aria-label="Flying Fork">Fork<output>Ready</output></button>
+      <button data-skill="whisk" aria-label="Whisk Cyclone">Whisk<output>Ready</output></button>
+    </span>
+  </div>
+</div>
+<p class="touchHelp" id="touchHelp">Drag the joystick to move. Tap or hold the arena to aim and fire in Manual mode.</p><p id="status">Press START or select the arena to begin.</p></div>
+<aside class="panel" id="p1Controls"><h3>Controls</h3><p>WASD / arrows: move<br>Mouse: aim<br>Hold left-click / Space: fire manually<br>M / Tab: switch modes</p><p><b class="manual">MANUAL</b>: precise, faster, stronger; requires aiming.</p><p><b class="auto">AUTO</b>: fires automatically toward nearest foe, but weaker and slower.</p><button id="start">START / RESTART</button><button id="switch">SWITCH MODE</button><hr><p>Switches: <b id="switches">0</b><br>Manual time: <b id="mt">0</b>s<br>Auto time: <b id="at">0</b>s<br>Damage taken: <b id="damage">0</b></p></aside>
+<aside class="panel" id="p2Controls" hidden>
+  <h3>Controls</h3>
+  <p><kbd>WASD / Arrows</kbd> Move<br><kbd>Mouse</kbd> Aim</p>
+  <button id="startP2">START / RESTART</button>
+  <div class="skill"><b>Knife Sweep</b><kbd>Automatic</kbd><p>Hits enemies in the arc ahead. <span id="knifeCooldown"></span></p><output id="knifeState">Ready</output></div>
+  <div class="skill"><b>Flying Fork</b><kbd>E / Left click</kbd><p>Pierces enemies in a straight line. <span id="forkCooldown"></span></p><output id="forkState">Ready</output></div>
+  <div class="skill"><b>Whisk Cyclone</b><kbd>Q</kbd><p>Expands and speeds you up for <span id="whiskDuration"></span> s. Clears enemies and blocks contact damage.</p><output id="whiskState">Ready</output></div>
+  <p id="previewHelp" hidden>When the selected skill is ready, enemies in its range are outlined.</p>
+</aside></div>
+<section id="results" class="panel"><h2>Playtest results</h2><p id="summary"></p><table><thead><tr id="columns"><th>Metric</th><th>Manual</th><th>Auto</th></tr></thead><tbody id="table"></tbody></table><button id="download">DOWNLOAD PLAYTEST JSON</button><p id="interview">Ask the player: When did you switch? Why? Did you know which mode you were in?</p></section>
+</main>
+<script>
+(() => {
+'use strict';
+const requestedMode = new URLSearchParams(location.search).get('mode') ?? document.documentElement.dataset.defaultMode;
+const showcase = requestedMode === 'final';
+const spatial = requestedMode === 'p2' || showcase;
+if (requestedMode !== 'p1' && !spatial) return;
+const qaSurvival = new URLSearchParams(location.search).get('qa') === 'survival';
+const startingHealth = qaSurvival ? 10000 : 50;
+const buildVersion = `2026-12-01-${requestedMode}-120s${spatial ? '-cyclone-speed' : ''}`;
+const encounter = {
+  startPeriod: 0.95, minimumPeriod: 0.34, ramp: 0.0102,
+  firstWaveAt: 8, waveInterval: 10, firstWaveSize: 3, waveMemberInterval: 0.18,
+  enemyLimit: spatial ? 58 : 64,
+  speedMultiplier: 0.75, damageMultiplier: 0.5, contactGrace: 1.2
+};
+const c=document.getElementById('game'),g=c.getContext('2d'),W=c.width,H=c.height,$=id=>document.getElementById(id),DURATION=120;
+const skills = {
+  knife: { name: 'Knife Sweep', cooldown: 1.35, damage: 1, radius: 175, halfAngle: Math.PI / 3 },
+  fork: { name: 'Flying Fork', cooldown: 3.5, range: 500, width: 26, cruiseSpeed: 620, launchBoost: 620, boostTime: 0.22 },
+  whisk: { name: 'Whisk Cyclone', cooldown: 15, radius: 55, maxRadius: 135, growthTime: 5, duration: 7.5, speedBonus: 0.3 }
+};
+const skillKeys = { e: 'fork', q: 'whisk' };
+const spatialQuestions = [
+  'Which skill did you use most, and why?',
+  'Which was easiest to understand? Which was hardest to use well?',
+  'Did you change your position, facing, or timing to set up a cast?',
+  'When did you use the cyclone: to escape, to clear enemies, or for another reason?'
+];
+$('home').hidden = true;
+$('trial').hidden = false;
+if (spatial) {
+  $('trial').classList.add('spatial');
+  $('p1Controls').hidden = true;
+  $('modeCard').hidden = true;
+  $('p2Controls').hidden = false;
+  $('knifeCooldown').textContent = `${skills.knife.cooldown} s cooldown.`;
+  $('forkCooldown').textContent = `${skills.fork.cooldown} s cooldown.`;
+  $('whiskDuration').textContent = skills.whisk.duration;
+  $('touchSwitch').hidden = true;
+  $('touchSkills').hidden = false;
+  $('touchHelp').textContent = 'Drag the joystick to move. Touch or drag on the arena to aim. Knife Sweep fires automatically. Tap Fork or Whisk to use it.';
+  $('columns').innerHTML = '<th>Skill</th><th>Casts</th><th>Kills</th><th>Empty casts</th>';
+  $('interview').textContent = 'Ask the player: How did you position yourself for each skill? When did you use the cyclone?';
+}
+if (showcase) {
+  $('previewHelp').hidden = false;
+  $('interview').textContent = 'After playing: Which guide did you follow? Did you move to line up a fork throw? What made you use the cyclone?';
+}
+$('subtitle').hidden = !qaSurvival;
+let phase='ready',mode='manual',clock=0,last=0,spawner=0,player,enemies=[],bullets=[],keys=new Set(),mouse={x:600,y:300,down:false},stats,raf,id=0;
+let facing, readyAt, effects, cyclone, flyingFork, pendingCasts, castsToReview, wave;
+let impactAudio, lastForkSound = -Infinity;
+let hitShake;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let pointerAim = false, previewSkill = 'fork', aimSource = 'mouse';
+const touchLayout = matchMedia('(any-pointer:coarse)');
+const stick = $('stick'), knob = $('knob');
+const joystick = { id: null, x: 0, y: 0 };
+let aimTouch = null, tapShot = false;
+const skillButtons = [...$('touchSkills').querySelectorAll('button')];
+function reset(){cancelAnimationFrame(raf);phase='ready';mode='manual';clock=0;spawner=0;id=0;player={x:480,y:300,hp:startingHealth,cool:0,inv:0};enemies=[];bullets=[];clearInput();stats={switches:0,kills:0,damage:0,modes:{manual:{time:0,shots:0,hits:0,kills:0,damage:0},auto:{time:0,shots:0,hits:0,kills:0,damage:0}},events:[]};
+wave = { index: -1, spawned: 0 };
+if (spatial) {
+  facing = 0;
+  pointerAim = false;
+  previewSkill = 'fork';
+  readyAt = { knife: 0, fork: 0, whisk: 0 };
+  effects = [];
+  hitShake = null;
+  cyclone = null;
+  flyingFork = null;
+  pendingCasts = [];
+  castsToReview = [];
+  stats = {
+    kills: 0, damage: 0, damageHits: 0, events: [], casts: [],
+    skills: Object.fromEntries(Object.keys(skills).map(key => [key, { casts: 0, kills: 0, emptyCasts: 0, emptyCastRate: null }]))
+  };
+}
+$('summary').textContent = '';
+$('results').style.display='none';$('status').textContent='Press START or select the arena to begin.';hud();render()}
+function start(event){
+  if (phase === 'playing' && event?.detail > 1) return;
+  reset();
+  phase = 'playing';
+  last = performance.now();
+  $('status').textContent = spatial ? 'Survive using the three kitchen skills.' : 'Survive and switch modes when useful.';
+  raf = requestAnimationFrame(loop);
+  // Move focus off the start button so gameplay keys cannot activate it again.
+  c.focus({ preventScroll: true });
+  if (spatial) unlockImpactAudio();
+}
+function unlockImpactAudio() {
+  if (!window.AudioContext) return;
+  try {
+    impactAudio ??= new AudioContext();
+    impactAudio.resume().catch(() => {});
+  } catch {
+    impactAudio = null;
+  }
+}
+function switchMode(){if(spatial||phase!=='playing')return;tapShot=false;const old=mode;mode=mode==='manual'?'auto':'manual';stats.switches++;stats.events.push({time:+clock.toFixed(2),kind:'switch',from:old,to:mode,hp:player.hp,enemies:enemies.length});hud()}
+function spawn(){if(enemies.length >= encounter.enemyLimit) return;
+let side=Math.floor(Math.random()*4),x=side===0?-30:side===1?W+30:Math.random()*W,y=side===2?-30:side===3?H+30:Math.random()*H;const kind=['pickle','egg','hotdog'][Math.floor(Math.random()*3)],spec=kind==='pickle'?[14,40,80,7]:kind==='egg'?[19,60,62,10]:[18,75,55,12];
+const hp = spatial ? 2 : spec[1];
+enemies.push({id:id++,x,y,kind,r:spec[0],hp,maxHp:hp,speed:spec[2]*encounter.speedMultiplier,damage:Math.round(spec[3]*encounter.damageMultiplier)})}
+function spawnEnemies(dt) {
+  spawner += dt;
+  const period = Math.max(encounter.minimumPeriod, encounter.startPeriod - clock * encounter.ramp);
+  while (spawner >= period) {
+    spawner -= period;
+    spawn();
+  }
+  const waveTime = clock - encounter.firstWaveAt;
+  if (waveTime < 0) return;
+  const index = Math.floor(waveTime / encounter.waveInterval);
+  if (index !== wave.index) wave = { index, spawned: 0 };
+  const elapsed = waveTime - index * encounter.waveInterval;
+  const due = Math.min(encounter.firstWaveSize + index, 1 + Math.floor(elapsed / encounter.waveMemberInterval));
+  // A full arena consumes scheduled spawns instead of saving them for later.
+  while (wave.spawned < due) {
+    wave.spawned++;
+    spawn();
+  }
+}
+function nearest(){let target=null,best=Infinity;for(const e of enemies){const d=(e.x-player.x)**2+(e.y-player.y)**2;if(d<best){best=d;target=e}}return target}
+function shoot(x,y){let dx=x-player.x,dy=y-player.y,len=Math.hypot(dx,dy)||1;const speed=mode==='manual'?670:460;bullets.push({x:player.x,y:player.y,vx:dx/len*speed,vy:dy/len*speed,life:1.4,damage:mode==='manual'?34:20,source:mode});stats.modes[mode].shots++}
+// Nearby enemy centers at cast time and three seconds later provide a consistent escape proxy.
+const pressureRadius = 120;
+const reviewDelay = 3;
+function updateFacing(dx = 0, dy = 0) {
+  if (pointerAim) {
+    const x = mouse.x - player.x, y = mouse.y - player.y;
+    if (Math.hypot(x, y) > 4) facing = Math.atan2(y, x);
+  } else if (dx || dy) {
+    facing = Math.atan2(dy, dx);
+  }
+}
+function nearbyEnemies() {
+  return enemies.filter(e => e.hp > 0 && Math.hypot(e.x - player.x, e.y - player.y) <= pressureRadius).length;
+}
+function defeat(enemy, cast) {
+  enemy.hp = 0;
+  cast.kills++;
+  stats.kills++;
+  stats.skills[cast.skill].kills++;
+}
+function shakeOnHit(strength) {
+  if (reducedMotion.matches || (hitShake && clock - hitShake.time < 0.15)) return;
+  hitShake = { time: clock, strength };
+}
+function playForkSound(impact) {
+  if (impactAudio?.state !== 'running') return;
+  const time = impactAudio.currentTime;
+  if (impact) {
+    if (time - lastForkSound < 0.055) return;
+    lastForkSound = time;
+  }
+  const note = impactAudio.createOscillator();
+  const volume = impactAudio.createGain();
+  note.type = 'triangle';
+  note.frequency.setValueAtTime(impact ? 330 : 720, time);
+  note.frequency.exponentialRampToValueAtTime(impact ? 74 : 310, time + 0.052);
+  volume.gain.setValueAtTime(0.001, time);
+  volume.gain.exponentialRampToValueAtTime(impact ? 0.29 : 0.085, time + 0.005);
+  volume.gain.exponentialRampToValueAtTime(0.001, time + 0.10);
+  note.connect(volume).connect(impactAudio.destination);
+  note.start(time);
+  note.stop(time + 0.105);
+}
+function castSkill(key) {
+  updateFacing();
+  if (clock < readyAt[key]) return;
+  const skill = skills[key];
+  readyAt[key] = clock + skill.cooldown;
+  const cast = {
+    aimSource: pointerAim ? aimSource : 'movement',
+    skill: key, time: clock, x: player.x, y: player.y, facingRadians: facing,
+    enemies: enemies.filter(e => e.hp > 0).length, nearbyBefore: nearbyEnemies(),
+    hp: player.hp, kills: 0, nearbyAfter3s: null, escapedWithin3s: null
+  };
+  stats.casts.push(cast);
+  stats.skills[key].casts++;
+  castsToReview.push(cast);
+  if (key === 'whisk') {
+    cyclone = { cast, until: clock + skill.duration };
+    return;
+  }
+  if (key === 'fork') {
+    flyingFork = { cast, distance: 0, brakeTime: 0, fx: Math.cos(facing), fy: Math.sin(facing) };
+    playForkSound(false);
+    return;
+  }
+  const effect = { key, cast, since: clock, until: clock + 0.36, impacts: [] };
+  effects.push(effect);
+  for (const e of enemies) {
+    if (e.hp <= 0 || !skillContains(key, e, cast.x, cast.y, cast.facingRadians)) continue;
+    effect.impacts.push({ x: e.x, y: e.y, radius: e.r });
+    const angle = Math.atan2(e.y - cast.y, e.x - cast.x);
+    e.knifeHit = { time: clock, dx: Math.cos(angle), dy: Math.sin(angle) };
+    e.hp -= skill.damage;
+    if (e.hp <= 0) defeat(e, cast);
+  }
+  const hits = effect.impacts.length;
+  if (hits > 0) shakeOnHit(Math.min(5, 2 + hits));
+}
+function updateFlyingFork() {
+  if (!flyingFork) return;
+  const { cast, distance: previous, fx, fy } = flyingFork;
+  if (clock <= cast.time) return;
+  const { cruiseSpeed, launchBoost, boostTime, range, width } = skills.fork;
+  const flight = Math.max(0, clock - cast.time - flyingFork.brakeTime);
+  const boostRemaining = Math.max(0, 1 - flight / boostTime);
+  const boostDistance = launchBoost * boostTime * (1 - boostRemaining ** 3) / 3;
+  const distance = Math.max(previous, Math.min(range, cruiseSpeed * flight + boostDistance));
+  const impacts = [];
+  for (const enemy of enemies) {
+    if (enemy.hp <= 0) continue;
+    const x = enemy.x - cast.x, y = enemy.y - cast.y;
+    const previousX = (enemy.previousX ?? enemy.x) - cast.x;
+    const previousY = (enemy.previousY ?? enemy.y) - cast.y;
+    const before = previousX * fx + previousY * fy - previous;
+    const after = x * fx + y * fy - distance;
+    if (before < 0 || after > 0) continue;
+    const fraction = before === after ? 0 : before / (before - after);
+    const hitX = previousX + (x - previousX) * fraction;
+    const hitY = previousY + (y - previousY) * fraction;
+    if (Math.abs(hitX * fy - hitY * fx) > width / 2) continue;
+    impacts.push({ x: cast.x + hitX, y: cast.y + hitY, radius: enemy.r });
+    defeat(enemy, cast);
+  }
+  if (impacts.length) {
+    effects.push({ key: 'fork', cast, since: clock, until: clock + 0.34, impacts });
+    flyingFork.brakeTime = Math.min(0.12, flyingFork.brakeTime + 0.04);
+    shakeOnHit(7);
+    playForkSound(true);
+  }
+  flyingFork.distance = distance;
+  if (distance >= range) flyingFork = null;
+}
+function whiskRadius() {
+  const { radius, maxRadius, growthTime } = skills.whisk;
+  if (!cyclone) return radius;
+  const progress = Math.min(1, (clock - cyclone.cast.time) / growthTime);
+  return radius + (maxRadius - radius) * progress;
+}
+function skillContains(key, enemy, originX = player.x, originY = player.y, angle = facing) {
+  const skill = skills[key];
+  const x = enemy.x - originX, y = enemy.y - originY;
+  if (key === 'whisk') return Math.hypot(x, y) <= whiskRadius() + enemy.r;
+  const fx = Math.cos(angle), fy = Math.sin(angle);
+  const forward = x * fx + y * fy;
+  if (key === 'knife') {
+    const distance = Math.hypot(x, y);
+    return distance <= skill.radius && forward >= distance * Math.cos(skill.halfAngle);
+  }
+  return forward >= 0 && forward <= skill.range && Math.abs(x * fy - y * fx) <= skill.width / 2;
+}
+
+function cycloneHits() {
+  if (!cyclone) return;
+  const impacts = [];
+  for (const e of enemies) {
+    if (e.hp > 0 && skillContains('whisk', e)) {
+      impacts.push({ x: e.x, y: e.y, radius: e.r });
+      defeat(e, cyclone.cast);
+    }
+  }
+  if (impacts.length) {
+    effects.push({ key: 'whisk', cast: cyclone.cast, since: clock, until: clock + 0.28, impacts });
+    shakeOnHit(Math.min(5, 3 + impacts.length));
+  }
+}
+function reviewCasts() {
+  while (castsToReview.length && clock >= castsToReview[0].time + reviewDelay) {
+    const cast = castsToReview.shift();
+    cast.nearbyAfter3s = nearbyEnemies();
+    cast.escapedWithin3s = cast.nearbyBefore > 0 && cast.nearbyAfter3s === 0 && player.hp > 0;
+  }
+}
+function tick(dt){dt=Math.min(dt,DURATION-clock);clock+=dt;if(!spatial)stats.modes[mode].time+=dt;const keyboardX=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
+const keyboardY=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
+const useStick = joystick.id !== null && !keyboardX && !keyboardY;
+const dx = useStick ? joystick.x : keyboardX, dy = useStick ? joystick.y : keyboardY;
+const len = Math.max(1, Math.hypot(dx, dy));
+if (cyclone && clock >= cyclone.until) cyclone = null;
+const speedBonus = cyclone ? skills.whisk.speedBonus * (clock - cyclone.cast.time) / skills.whisk.duration : 0;
+const travel = 235 * (1 + speedBonus) * dt / len;
+player.x=Math.max(23,Math.min(W-23,player.x+dx*travel));player.y=Math.max(23,Math.min(H-23,player.y+dy*travel));player.cool-=dt;player.inv=Math.max(0,player.inv-dt);
+spawnEnemies(dt);
+if (spatial) {
+  updateFacing(dx, dy);
+  for (const key of pendingCasts) castSkill(key);
+  pendingCasts.length = 0;
+  updateFlyingFork();
+  cycloneHits();
+  if (clock >= readyAt.knife && enemies.some(e => e.hp > 0 && skillContains('knife', e))) {
+    castSkill('knife');
+  }
+  effects = effects.filter(effect => clock < effect.until);
+}
+if(!spatial&&player.cool<=0){if(mode==='manual'&&(mouse.down||aimTouch!==null||tapShot||keys.has(' '))){shoot(mouse.x,mouse.y);player.cool=.21;tapShot=false}else if(mode==='auto'){const e=nearest();if(e){shoot(e.x,e.y);player.cool=.36}}}
+for(const b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.x<0||b.x>W||b.y<0||b.y>H)b.life=0}
+for(const e of enemies){if(e.hp<=0)continue;const vx=player.x-e.x,vy=player.y-e.y,d=Math.hypot(vx,vy)||1;if(spatial){e.previousX=e.x;e.previousY=e.y}e.x+=vx/d*e.speed*dt;e.y+=vy/d*e.speed*dt;if(!cyclone&&d<e.r+18&&player.inv<=0){const damage = Math.min(player.hp, e.damage);
+player.hp -= damage;
+player.inv = encounter.contactGrace;
+stats.damage += damage;
+const hit = {time:+clock.toFixed(2),kind:'damage',value:damage,hp:player.hp};
+if (spatial) {
+  stats.damageHits++;
+  hit.x = player.x;
+  hit.y = player.y;
+} else {
+  stats.modes[mode].damage += damage;
+  hit.mode = mode;
+}
+stats.events.push(hit)}}
+for(const b of bullets){if(b.life<=0)continue;for(const e of enemies){if(e.hp<=0)continue;if((b.x-e.x)**2+(b.y-e.y)**2<(e.r+5)**2){b.life=0;e.hp-=b.damage;stats.modes[b.source].hits++;if(e.hp<=0){stats.kills++;stats.modes[b.source].kills++}break}}}
+if(spatial){cycloneHits();reviewCasts()}
+bullets=bullets.filter(b=>b.life>0);enemies=enemies.filter(e=>e.hp>0);if(player.hp<=0)finish('Chef overwhelmed');else if(clock>=DURATION)finish('Trial complete');hud()}
+function finish(reason){phase='done';clearInput();stats.events.push({time:+clock.toFixed(2),kind:'end',reason});$('status').textContent=reason;if(spatial){finishSpatial();$('results').style.display='block';return}$('summary').textContent='Duration: '+clock.toFixed(1)+'s · Kills: '+stats.kills+' · Switches: '+stats.switches+' · Damage: '+stats.damage;const rows=[['Time (seconds)',z=>z.time.toFixed(1)],['Shots',z=>z.shots],['Hits',z=>z.hits],['Accuracy',z=>z.shots?(100*z.hits/z.shots).toFixed(1)+'%':'N/A'],['Kills',z=>z.kills],['Damage received',z=>z.damage]];$('table').innerHTML=rows.map(([name,f])=>'<tr><td>'+name+'</td><td>'+f(stats.modes.manual)+'</td><td>'+f(stats.modes.auto)+'</td></tr>').join('');$('results').style.display='block'}
+function finishSpatial() {
+  const incompleteCasts = [cyclone?.cast, flyingFork?.cast].filter(Boolean);
+  for (const cast of stats.casts) {
+    if (cast.kills === 0 && !incompleteCasts.includes(cast)) stats.skills[cast.skill].emptyCasts++;
+  }
+  for (const [key, total] of Object.entries(stats.skills)) {
+    const completed = total.casts - incompleteCasts.filter(cast => cast.skill === key).length;
+    total.emptyCastRate = completed ? total.emptyCasts / completed : null;
+  }
+  const mostCasts = Math.max(...Object.values(stats.skills).map(total => total.casts));
+  stats.mostUsedSkills = mostCasts ? Object.keys(skills).filter(key => stats.skills[key].casts === mostCasts) : [];
+  stats.incompleteCasts = incompleteCasts.map(cast => stats.casts.indexOf(cast));
+  stats.incompleteCast = stats.incompleteCasts[0] ?? null;
+  const mostUsed = stats.mostUsedSkills.map(key => skills[key].name).join(', ') || 'None';
+  $('summary').textContent = `Duration: ${clock.toFixed(1)}s · Kills: ${stats.kills} · Damage: ${stats.damage} (${stats.damageHits} hits) · Most used: ${mostUsed}`;
+  $('table').innerHTML = Object.entries(skills).map(([key, skill]) => {
+    const total = stats.skills[key];
+    return `<tr><td>${skill.name}</td><td>${total.casts}</td><td>${total.kills}</td><td>${total.emptyCasts}</td></tr>`;
+  }).join('');
+}
+function hud(){$('hp').textContent=player.hp;$('kills').textContent=stats.kills;const left=Math.ceil(DURATION-clock);$('time').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if (spatial) {
+  for (const key of Object.keys(skills)) {
+    const remaining = readyAt[key] - clock;
+    if (showcase) $(key + 'State').parentElement.toggleAttribute('data-preview', key === previewSkill);
+    $(key + 'State').textContent = key === 'whisk' && cyclone
+      ? `Active · ${(cyclone.until - clock).toFixed(1)}s`
+      : remaining > 0 ? `${remaining.toFixed(1)}s` : 'Ready';
+  }
+  for (const button of skillButtons) {
+    const key = button.dataset.skill;
+    const label = $(key + 'State').textContent;
+    const output = button.querySelector('output');
+    if (output.textContent !== label) output.textContent = label;
+    const cooling = String(clock < readyAt[key]);
+    if (button.dataset.cooling !== cooling) button.dataset.cooling = cooling;
+  }
+  return;
+}
+$('mode').textContent=mode.toUpperCase();$('mode').className=mode;
+$('switches').textContent=stats.switches;$('mt').textContent=stats.modes.manual.time.toFixed(0);$('at').textContent=stats.modes.auto.time.toFixed(0);$('damage').textContent=stats.damage}
+function circle(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function styleGuide(key) {
+  const selected = showcase && key === previewSkill;
+  const ready = clock >= readyAt[key];
+  g.strokeStyle = selected ? '#4b347c74' : '#5b526750';
+  g.lineWidth = selected ? 2 : 1.25;
+  g.fillStyle = selected ? '#6345800e' : '#5b526706';
+  g.setLineDash(ready ? [] : [6, 6]);
+}
+function renderGuides() {
+  if (phase !== 'playing') return;
+  g.save();
+  g.translate(player.x, player.y);
+  g.rotate(facing);
+  // Each outline uses the same dimensions and facing as skillContains.
+  styleGuide('knife');
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.arc(0, 0, skills.knife.radius, -skills.knife.halfAngle, skills.knife.halfAngle);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  styleGuide('fork');
+  g.fillRect(0, -skills.fork.width / 2, skills.fork.range, skills.fork.width);
+  g.strokeRect(0, -skills.fork.width / 2, skills.fork.range, skills.fork.width);
+  if (!cyclone) {
+    styleGuide('whisk');
+    g.beginPath();
+    g.arc(0, 0, whiskRadius(), 0, Math.PI * 2);
+    g.stroke();
+  }
+  g.setLineDash([]);
+  g.strokeStyle = '#4b347c90';
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(25, 0);
+  g.lineTo(47, 0);
+  g.lineTo(38, -7);
+  g.moveTo(47, 0);
+  g.lineTo(38, 7);
+  g.stroke();
+  g.restore();
+}
+function renderKnifeSweep(progress) {
+  const { radius, halfAngle } = skills.knife;
+  const sweep = t => -halfAngle + 2 * halfAngle * t * t * (3 - 2 * t);
+  const angle = sweep(progress);
+  const trailAngle = angle - sweep(Math.max(0, progress - 0.26));
+  g.rotate(angle);
+  g.globalAlpha *= Math.min(1, (1 - progress) / 0.18);
+
+  // The ribbon narrows to a point where the tip was a few frames ago.
+  const rim = radius - 2;
+  g.beginPath();
+  g.arc(0, 0, rim, -trailAngle, 0);
+  g.lineTo(rim - 23, 0);
+  g.quadraticCurveTo(
+    (rim - 11) * Math.cos(trailAngle / 2), -(rim - 11) * Math.sin(trailAngle / 2),
+    rim * Math.cos(trailAngle), -rim * Math.sin(trailAngle)
+  );
+  g.closePath();
+  g.fillStyle = '#fff3c8ee';
+  g.fill();
+  g.strokeStyle = '#9e3024';
+  g.lineWidth = 3;
+  g.stroke();
+  g.beginPath();
+  g.arc(0, 0, rim - 23, -trailAngle * 0.78, 0);
+  g.strokeStyle = '#fff8dfcc';
+  g.lineWidth = 2;
+  g.stroke();
+
+  // A rounded table-knife blade with a polished bevel and a riveted grip.
+  const steel = g.createLinearGradient(0, -9, 0, 9);
+  steel.addColorStop(0, '#ffffff');
+  steel.addColorStop(0.45, '#e1eef2');
+  steel.addColorStop(0.56, '#94acb9');
+  steel.addColorStop(1, '#effbff');
+  g.beginPath();
+  g.moveTo(48, -4);
+  g.quadraticCurveTo(72, -8, radius - 8, -8);
+  g.quadraticCurveTo(radius, -8, radius - 1, -1);
+  g.quadraticCurveTo(radius - 2, 8, radius - 17, 9);
+  g.quadraticCurveTo(66, 10, 54, 6);
+  g.lineTo(53, 3);
+  g.lineTo(48, 3);
+  g.closePath();
+  g.fillStyle = steel;
+  g.strokeStyle = '#334858';
+  g.lineWidth = 2;
+  g.lineJoin = 'round';
+  g.fill();
+  g.stroke();
+
+  g.beginPath();
+  g.roundRect(16, -5, 34, 10, 4);
+  g.fillStyle = '#884b38';
+  g.fill();
+  g.stroke();
+  g.fillStyle = '#d1bd93';
+  g.fillRect(46, -4, 4, 8);
+  for (const x of [24, 38]) circle(x, 0, 1.5, '#ffe0a1');
+}
+function renderWhiskCyclone() {
+  const radius = whiskRadius();
+  const baseRadius = skills.whisk.radius;
+  const elapsed = clock - cyclone.cast.time;
+  const strength = Math.min(1, elapsed / 0.22, (cyclone.until - clock) / 0.3);
+  const turn = 2 * Math.PI * 1.15 * elapsed;
+  g.save();
+  g.translate(player.x, player.y);
+  g.rotate(cyclone.cast.facingRadians + turn);
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+
+  // Keep the active radius legible even between the rotating streams.
+  g.save();
+  g.globalAlpha = 0.55 + 0.45 * strength;
+  g.beginPath();
+  g.arc(0, 0, radius, 0, 2 * Math.PI);
+  g.fillStyle = '#157d8c32';
+  g.fill();
+  g.strokeStyle = '#155563';
+  g.lineWidth = 4;
+  g.stroke();
+  g.setLineDash([45, 27, 18, 83]);
+  g.strokeStyle = '#fff8e8';
+  g.lineWidth = 2;
+  g.stroke();
+  g.restore();
+
+  // Two tapered streams curl behind the whisk and pull inward as it slows.
+  g.save();
+  const spread = (radius / baseRadius) * (0.72 + 0.28 * strength);
+  g.scale(spread, spread);
+  g.globalAlpha *= 0.3 + 0.7 * strength;
+  for (let stream = 0; stream < 2; stream++) {
+    g.beginPath();
+    g.moveTo(53, 2);
+    g.bezierCurveTo(54, -29, 31, -54, 6, -53);
+    g.bezierCurveTo(-16, -54, -33, -42, -43, -30);
+    g.bezierCurveTo(-21, -46, 4, -47, 23, -36);
+    g.bezierCurveTo(40, -26, 48, -12, 53, 2);
+    g.fillStyle = stream === 0 ? '#146c7be8' : '#35a8b9e8';
+    g.fill();
+    g.beginPath();
+    g.moveTo(-22, -45);
+    g.bezierCurveTo(5, -58, 37, -45, 48, -19);
+    g.strokeStyle = '#ecfcff';
+    g.lineWidth = 3.5;
+    g.stroke();
+    g.rotate(Math.PI + 0.23);
+    g.scale(0.81, 0.81);
+  }
+  g.restore();
+
+  // Show the wire loops against the wake, even when the arena is scaled down.
+  g.translate((radius - baseRadius) * 0.87 - 4 * (1 - strength), 0);
+  g.beginPath();
+  g.moveTo(30, 0);
+  g.bezierCurveTo(36, -2, 43, -11, 50, -8);
+  g.bezierCurveTo(57, -5, 56, 5, 50, 8);
+  g.bezierCurveTo(43, 11, 36, 2, 30, 0);
+  g.closePath();
+  g.fillStyle = '#d6eff399';
+  g.fill();
+  g.moveTo(30, 0);
+  g.bezierCurveTo(39, -1, 47, -6, 54, 0);
+  g.bezierCurveTo(47, 6, 39, 1, 30, 0);
+  g.strokeStyle = '#334858';
+  g.lineWidth = 3;
+  g.stroke();
+  g.strokeStyle = '#f0faff';
+  g.lineWidth = 1.3;
+  g.stroke();
+  g.beginPath();
+  g.roundRect(14, -3.5, 18, 7, 3);
+  g.fillStyle = '#884b38';
+  g.fill();
+  g.strokeStyle = '#334858';
+  g.lineWidth = 1.5;
+  g.stroke();
+  g.fillStyle = '#d1bd93';
+  g.fillRect(29, -3, 4, 6);
+  g.restore();
+}
+function renderFlyingFork() {
+  const { range } = skills.fork;
+  const { cast, distance } = flyingFork;
+  g.save();
+  g.translate(cast.x, cast.y);
+  g.rotate(cast.facingRadians);
+  const launch = Math.max(0, 1 - (clock - cast.time) / 0.13);
+  if (launch > 0) {
+    g.globalAlpha = launch;
+    g.strokeStyle = '#b95c20';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(12, -12);
+    g.lineTo(45 + 22 * (1 - launch), -17);
+    g.moveTo(12, 12);
+    g.lineTo(45 + 22 * (1 - launch), 17);
+    g.stroke();
+    g.strokeStyle = '#fff9dd';
+    g.lineWidth = 1.5;
+    g.stroke();
+  }
+  g.translate(distance - 72, 0);
+  g.globalAlpha = Math.min(1, 0.55 + (range - distance) / 70);
+
+  const wake = Math.min(82, Math.max(0, distance - 72));
+  if (wake > 0) {
+    const streak = g.createLinearGradient(-wake, 0, 0, 0);
+    streak.addColorStop(0, '#ffc56b00');
+    streak.addColorStop(0.7, '#ffdb82c9');
+    streak.addColorStop(1, '#fff6cc');
+    g.fillStyle = streak;
+    g.beginPath();
+    g.moveTo(-wake, 0);
+    g.lineTo(2, -5);
+    g.lineTo(2, 5);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = '#fff6cbcf';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(-wake * 0.83, -8);
+    g.lineTo(0, -6);
+    g.moveTo(-wake * 0.58, 10);
+    g.lineTo(5, 7);
+    g.stroke();
+  }
+
+  g.scale(1, 0.9 + 0.1 * Math.cos(distance / range * Math.PI * 4));
+  const steel = g.createLinearGradient(0, -11, 0, 11);
+  steel.addColorStop(0, '#ffffff');
+  steel.addColorStop(0.5, '#c5d9e0');
+  steel.addColorStop(1, '#7894a6');
+  g.fillStyle = steel;
+  g.strokeStyle = '#334858';
+  g.lineWidth = 2;
+  g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(25, -2.5);
+  g.quadraticCurveTo(40, -2, 44, -9);
+  g.quadraticCurveTo(46, -12, 53, -11);
+  for (const y of [-9, -3, 3, 9]) {
+    g.lineTo(72 - Math.abs(y) / 5, y - 1.3);
+    g.lineTo(52, y + 1.8);
+  }
+  g.quadraticCurveTo(46, 12, 44, 9);
+  g.quadraticCurveTo(40, 2, 25, 2.5);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  g.beginPath();
+  g.roundRect(0, -4.5, 30, 9, 4);
+  g.fillStyle = '#884b38';
+  g.fill();
+  g.stroke();
+  g.fillStyle = '#d1bd93';
+  g.fillRect(26, -3.5, 4, 7);
+  for (const x of [7, 20]) circle(x, 0, 1.4, '#ffe0a1');
+  g.restore();
+}
+function renderImpacts(key, impacts, progress, facingRadians) {
+  const burst = key === 'knife' ? progress / 0.65 : progress;
+  if (burst >= 1 || impacts.length === 0) return;
+  g.save();
+  g.globalAlpha = 1 - burst;
+  g.lineCap = 'round';
+  for (const { x, y, radius } of impacts) {
+    if (key === 'whisk') {
+      circle(x, y, radius * (0.65 + burst * 1.2), '#c6fff1');
+      g.beginPath();
+      g.arc(x, y, radius + 23 * burst, 0, Math.PI * 2);
+      g.strokeStyle = '#146c7b';
+      g.lineWidth = 4;
+      g.stroke();
+      continue;
+    }
+    if (key === 'fork') {
+      g.save();
+      g.translate(x, y);
+      g.rotate(facingRadians);
+      g.fillStyle = '#fff1aa';
+      g.fillRect(-radius, -5, radius * 2 + burst * 41, 10);
+      circle(0, 0, radius * (0.52 + burst * 0.25), '#fff9dd');
+      g.beginPath();
+      g.arc(0, 0, radius * 0.48 + 23 * burst, -Math.PI * 0.58, Math.PI * 0.58);
+      g.strokeStyle = '#9e3024';
+      g.lineWidth = 5;
+      g.stroke();
+      g.beginPath();
+      for (const y of [-9, 0, 9]) {
+        g.moveTo(-radius - burst * 12, y);
+        g.lineTo(radius + burst * 32, y * (1 + 1.6 * burst));
+      }
+      g.strokeStyle = '#b95c20';
+      g.lineWidth = 4;
+      g.stroke();
+      g.strokeStyle = '#fff9dd';
+      g.lineWidth = 1.25;
+      g.stroke();
+      g.restore();
+      continue;
+    }
+    circle(x, y, radius * (0.75 + 0.35 * burst), '#fff4cb');
+    const inner = radius * 0.72 + 16 * burst;
+    g.beginPath();
+    for (let spoke = 0; spoke < 6; spoke++) {
+      const angle = spoke * Math.PI / 3 + Math.PI / 12;
+      const dx = Math.cos(angle), dy = Math.sin(angle);
+      g.moveTo(x + dx * inner, y + dy * inner);
+      g.lineTo(x + dx * (inner + 14), y + dy * (inner + 14));
+    }
+    g.lineWidth = 4;
+    g.strokeStyle = '#9e3024';
+    g.stroke();
+    g.lineWidth = 1.5;
+    g.strokeStyle = '#fff4cb';
+    g.stroke();
+  }
+  g.restore();
+}
+function renderSkills() {
+  if (cyclone) renderWhiskCyclone();
+  if (flyingFork) renderFlyingFork();
+  for (const { key, cast, since, until, impacts } of effects) {
+    const progress = (clock - since) / (until - since);
+    if (key === 'knife') {
+      g.save();
+      g.translate(player.x, player.y);
+      g.rotate(cast.facingRadians);
+      renderKnifeSweep(progress);
+      g.restore();
+    }
+    renderImpacts(key, impacts, progress, cast.facingRadians);
+  }
+}
+function renderFloor() {
+  const tile = 60;
+  g.fillStyle = '#ead4ae';
+  g.fillRect(-tile, -tile, W + tile * 2, H + tile * 2);
+  g.fillStyle = '#dfc39b';
+  for (let y = -tile; y < H + tile; y += tile) {
+    const offset = ((y / tile + 2) % 2) * tile;
+    for (let x = offset - tile * 2; x < W + tile; x += tile * 2) g.fillRect(x, y, tile, tile);
+  }
+}
+function renderEnemy(e) {
+  const hit = e.knifeHit;
+  const recoil = hit ? Math.max(0, 1 - (clock - hit.time) / 0.15) : 0;
+  g.save();
+  g.translate(e.x, e.y);
+  if (recoil > 0) g.translate(hit.dx * 10 * recoil, hit.dy * 10 * recoil);
+  if (e.kind === 'pickle') {
+    g.fillStyle = '#60ad59';
+    g.beginPath();
+    g.roundRect(-12, -19, 24, 38, 12);
+    g.fill();
+  } else if (e.kind === 'egg') {
+    circle(0, 0, 19, '#fff7e5');
+    circle(3, 0, 10, '#ffbf33');
+  } else {
+    g.fillStyle = '#f3ac52';
+    g.beginPath();
+    g.roundRect(-21, -12, 42, 24, 12);
+    g.fill();
+    g.fillStyle = '#bd6050';
+    g.fillRect(-17, -5, 34, 10);
+  }
+  circle(-5, -4, 2, '#263547');
+  circle(6, -4, 2, '#263547');
+  g.fillStyle = '#405166';
+  g.fillRect(-e.r, -e.r - 12, e.r * 2, 3);
+  g.fillStyle = '#80d47c';
+  g.fillRect(-e.r, -e.r - 12, e.r * 2 * (e.hp / e.maxHp), 3);
+  g.restore();
+}
+function render(){
+g.save();
+if (spatial && phase === 'playing' && hitShake && !reducedMotion.matches) {
+  const elapsed = clock - hitShake.time;
+  const decay = Math.max(0, 1 - elapsed / 0.15);
+  const distance = hitShake.strength * decay;
+  g.translate(Math.cos(elapsed * 87) * distance, Math.sin(elapsed * 103) * distance * 0.55);
+}
+renderFloor();
+if(spatial)renderGuides();
+for(const e of enemies){renderEnemy(e);
+if(spatial && phase==='playing' && clock >= readyAt[previewSkill] && skillContains(previewSkill, e)){
+  g.strokeStyle='#fff8d8';g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,e.r+5,0,Math.PI*2);g.stroke();
+}}
+if(spatial)renderSkills();
+for(const b of bullets)circle(b.x,b.y,5,b.source==='manual'?'#258bc5':'#ec8831');
+g.save();
+if (flyingFork && !reducedMotion.matches) {
+  const kick = 8 * Math.max(0, 1 - (clock - flyingFork.cast.time) / 0.12);
+  g.translate(-flyingFork.fx * kick, -flyingFork.fy * kick);
+}
+if(player.inv>0&&Math.floor(clock*18)%2===0)g.globalAlpha=.4;circle(player.x,player.y,19,'#fff5e8');circle(player.x,player.y+4,13,'#ecb890');g.fillStyle='#fff';g.beginPath();g.roundRect(player.x-16,player.y-25,32,10,4);g.fill();circle(player.x-9,player.y-24,8,'#fff');circle(player.x,player.y-27,9,'#fff');circle(player.x+9,player.y-24,8,'#fff');circle(player.x-5,player.y,2,'#27364e');circle(player.x+5,player.y,2,'#27364e');g.strokeStyle=spatial?'#634580':mode==='manual'?'#36b6ff':'#ffbd4e';g.lineWidth=3;g.beginPath();g.arc(player.x,player.y,24,0,Math.PI*2);g.stroke();g.restore();
+if (spatial) {
+  circle(player.x + 27 * Math.cos(facing), player.y + 27 * Math.sin(facing), 5, '#513265');
+}
+if(!spatial&&phase==='playing'&&mode==='manual'){g.strokeStyle='#177daf';g.lineWidth=2;g.beginPath();g.arc(mouse.x,mouse.y,11,0,Math.PI*2);g.moveTo(mouse.x-18,mouse.y);g.lineTo(mouse.x-7,mouse.y);g.moveTo(mouse.x+7,mouse.y);g.lineTo(mouse.x+18,mouse.y);g.stroke()}
+g.restore();
+if (phase !== 'playing') {
+  const title = phase === 'ready' ? (spatial ? 'KITCHEN SKILLS' : 'AIM OR AUTO-FIRE') : (player.hp ? 'TIME’S UP' : 'CHEF OVERWHELMED');
+  g.fillStyle = '#23292055';
+  g.fillRect(0, 0, W, H);
+  g.fillStyle = '#232920';
+  g.fillRect(212, 246, 544, 118);
+  g.fillStyle = '#fff8e8';
+  g.fillRect(204, 238, 544, 118);
+  g.fillStyle = '#9e3024';
+  g.fillRect(204, 238, 544, 8);
+  g.textAlign = 'center';
+  g.font = 'italic 900 48px Arial, sans-serif';
+  g.fillText(title, 476, 314, 508);
+}}
+function loop(now){if(phase!=='playing'){render();return}let dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;tick(dt);render();if(phase==='playing')raf=requestAnimationFrame(loop)}
+function aim(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+const movementKeys = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
+const physicalKeys = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyE: 'e', KeyQ: 'q', KeyM: 'm', Space: ' ' };
+function gameKey(event) {
+  const key = event.key?.toLowerCase();
+  if (movementKeys.has(key) || Object.hasOwn(skillKeys, key) || key === 'm' || key === ' ') return key;
+  return physicalKeys[event.code] ?? key;
+}
+window.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const key = gameKey(event);
+  if (phase !== 'playing') {
+    if (phase === 'ready' && event.target === c && !event.repeat && (key === 'enter' || key === ' ')) {
+      event.preventDefault();
+      start(event);
+    }
+    return;
+  }
+  const skill = spatial ? skillKeys[key] : undefined;
+  const toggleMode = !spatial && (key === 'm' || key === 'tab');
+  if (movementKeys.has(key) || skill || toggleMode || (!spatial && key === ' ')) event.preventDefault();
+  if (!event.repeat) {
+    if (skill) {
+      previewSkill = skill;
+      pendingCasts.push(skill);
+    }
+    if (toggleMode) switchMode();
+  }
+  keys.add(key);
+});
+window.addEventListener('keyup', event => keys.delete(gameKey(event)));
+window.addEventListener('blur',clearInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
+touchLayout.addEventListener('change',render);
+
+function releaseStick() {
+  joystick.id = null;
+  joystick.x = joystick.y = 0;
+  knob.style.transform = '';
+}
+function clearInput() {
+  keys.clear();
+  mouse.down = false;
+  aimTouch = null;
+  tapShot = false;
+  releaseStick();
+  if (pendingCasts) pendingCasts.length = 0;
+}
+function moveStick(e) {
+  if (joystick.id !== e.pointerId) return;
+  const bounds = stick.getBoundingClientRect();
+  const x = e.clientX - bounds.left - bounds.width / 2;
+  const y = e.clientY - bounds.top - bounds.height / 2;
+  const distance = Math.hypot(x, y);
+  const radius = bounds.width / 2 - 12;
+  const strength = Math.min(1, Math.max(0, (distance - 5) / (radius - 5)));
+  joystick.x = x / (distance || 1) * strength;
+  joystick.y = y / (distance || 1) * strength;
+  knob.style.transform = `translate(${joystick.x * radius}px,${joystick.y * radius}px)`;
+}
+stick.addEventListener('pointerdown',e=>{
+  if (phase !== 'playing' || joystick.id !== null || e.button !== 0) return;
+  joystick.id = e.pointerId;
+  stick.setPointerCapture(e.pointerId);
+  moveStick(e);
+});
+stick.addEventListener('pointermove',moveStick);
+for (const event of ['pointerup','pointercancel','lostpointercapture']) {
+  stick.addEventListener(event,e=>{if(joystick.id===e.pointerId)releaseStick()});
+  c.addEventListener(event,e=>{
+    if (aimTouch !== e.pointerId) return;
+    aimTouch = null;
+    if (event === 'pointercancel') tapShot = false;
+  });
+}
+
+function setArenaAim(e) {
+  Object.assign(mouse,aim(e));
+  if (spatial) {
+    pointerAim = true;
+    aimSource = e.pointerType === 'touch' ? 'touch' : 'mouse';
+    updateFacing();
+  }
+}
+c.addEventListener('pointermove',e=>{
+  if (e.pointerType !== 'touch' || e.pointerId === aimTouch) setArenaAim(e);
+});
+c.addEventListener('pointerdown',e=>{
+  if (e.button !== 0) return;
+  if (phase === 'ready') {
+    start(e);
+    setArenaAim(e);
+    return;
+  }
+  if (phase !== 'playing') return;
+  if (document.activeElement !== c) c.focus({ preventScroll: true });
+  if (e.pointerType !== 'touch') {
+    setArenaAim(e);
+    if (spatial) {
+      previewSkill = 'fork';
+      pendingCasts.push(previewSkill);
+    } else {
+      mouse.down = true;
+    }
+    return;
+  }
+  if (aimTouch !== null) return;
+  aimTouch = e.pointerId;
+  c.setPointerCapture(e.pointerId);
+  setArenaAim(e);
+  if (!spatial && mode === 'manual' && player.cool <= 0) tapShot = true;
+});
+for (const event of ['pointerup','pointercancel']) {
+  window.addEventListener(event,e=>{if(e.pointerType!=='touch')mouse.down=false});
+}
+for (const key of Object.keys(skills)) {
+  $(key + 'State').parentElement.addEventListener('pointerenter',()=>{previewSkill=key});
+}
+for (const button of skillButtons) {
+  const cast = () => {
+    if (phase !== 'playing') return;
+    previewSkill = button.dataset.skill;
+    pendingCasts.push(previewSkill);
+  };
+  button.addEventListener('pointerdown', e => { if (e.button === 0) cast(); });
+  button.addEventListener('click', e => { if (e.detail === 0) cast(); });
+}
+$('touchStart').onclick=start;
+$('touchSwitch').onclick=switchMode;
+$('start').onclick=start;$('startP2').onclick=start;$('switch').onclick=switchMode;$('download').onclick=()=>{const data={project:'Food Survivors',buildVersion,startingHealth,encounter:{...encounter},...(qaSurvival ? {qa: 'survival', startingHealth} : {}),prototype:spatial?2:1,experiment:spatial?'skill-placement':'fire-mode-switching',duration:clock,health:player.hp,stats,questions:spatial?spatialQuestions:['When and why did you switch?','Which mode felt most useful?','Was the current mode clear?']};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`food-survivors-${requestedMode}-playtest.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};reset();
+})();
+</script></body></html>
